@@ -13,13 +13,20 @@ For our use case, we have interest as an external application developer to:
 
 # Test Environment Variables
 In our test environment, we will use the following variables to interact with the API:
-* Patient:
-* * Wilma Smart
-* Slot Type
-* * * General Medicine
-* * http://snomed.info/sct
-* * 394581000
-* Practitioner
-* Location
+
+* **Patient Name**:
+`Wilma Smart`
+* **Patient ID**:
+`4342008`
+* **Slot Type**:
+`General Medicine`
+* **Slot Type Coding**:
+`http://snomed.info/sct`
+* **Slot Type Code**:
+`394581000`
+* **Practitioner Name**:
+`Carter, Kristen Cerner`
+* **Practitioner ID**:
+`605926`
 
 # Identifying an Open Schedule
