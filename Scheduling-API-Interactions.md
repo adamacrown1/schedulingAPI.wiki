@@ -39,12 +39,12 @@ We must first identify the schedules that are open so that we can book on behalf
 As an example API call, structured to search the FHIR endpoint by a specific **Slot Type**, a **Start** year, and with a specific **Practitioner**, I will return all applicable, open slots that can be booked.
 `https://{{endpoint}}.{{environment}}.com/dstu2/{{tenantId}}/Slot?slot-type={{slotType}}&start={{year}}&_count=20&schedule.actor=Practitioner/{{practitionerId}}`
 
-In my example, against the FHIR test environment, this is my resulting API call: `https://fhir-open.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Slot?slot-type=http%3A%2F%2Fsnomed.info%2Fsct%7C408443003&schedule.actor=Practitioner%2F605926&start=2020&_count=20`
+In my example, against the FHIR test environment, this is my resulting API call: `https://fhir-ehr.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Slot?slot-type=http%3A%2F%2Fsnomed.info%2Fsct%7C408443003&schedule.actor=Practitioner%2F605926&start=2020&_count=20`
 
 The API yields the following result, one of many open slots:
 ``` json
 "entry": [{
-        "fullUrl": "https://fhir-open.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Slot/5038373-4048296-7731127-330",
+        "fullUrl": "https://fhir-ehr.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Slot/5038373-4048296-7731127-330",
         "resource": {
             "resourceType": "Slot",
             "id": "5038373-4048296-7731127-330",
@@ -92,6 +92,49 @@ The API yields the following result, one of many open slots:
 ```
 
 The most critical element in this response, is the Slot.id value: 
-`5038373-4048296-7731127-330`. It is the primary identifier used when booking the appointment, against the GET /Appointment resource.  
+`5038373-4048296-7731127-330`. It is the primary identifier used when booking the appointment, against the POST /Appointment resource.  
 
 # Scheduling an Appointment
+Now that we've identified an open slot, `5038373-4048296-7731127-330`, let's book. 
+
+## API Request
+Our API request will look like the following:
+* POST `https://{{endpoint}}.{{environment}}.com/dstu2/{{tenantId}}/Appointment/`
+
+In this specific example, against the test environment:
+* POST `https://fhir-ehr.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Appointment/`
+
+Our API request headers will follow what is found at fhir.cerner.com. For posterity:
+* **Authorization**: <OAuth2 Bearer Token>
+* **Accept**: application/json+fhir
+* **Content-Type**: application/json+fhir
+
+## API Payload
+Let's compose our POST /Appointment payload. A few key variables to build:
+
+* Appointment.slot.reference: `Slot/{{slotId}}`
+* Appointment.participant.actor.reference: `Patient/{{patientId}}`
+* Appointment.participant.actor.display: `{{patientFamilyName}}, {{patientGivenName}}`
+
+Our body of the POST will look as such:
+
+``` json
+{
+  "resourceType": "Appointment",
+  "slot": [
+    {
+      "reference": "Slot/5038373-4048296-7731127-330"
+    }
+  ],
+  "participant": [
+    {
+      "actor": {
+        "reference": "Patient/4342008",
+        "display": "Smart, Wilma"
+      },
+      "status": "needs-action"
+    }
+  ],
+  "status": "proposed"
+}
+```
