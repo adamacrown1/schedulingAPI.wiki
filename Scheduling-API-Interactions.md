@@ -41,7 +41,7 @@ As an example API call, structured to search the FHIR endpoint by a specific **S
 
 In my example, against the FHIR test environment, this is my resulting API call: `https://fhir-open.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Slot?slot-type=http%3A%2F%2Fsnomed.info%2Fsct%7C408443003&schedule.actor=Practitioner%2F605926&start=2020&_count=20`
 
-The API yields the following result:
+The API yields the following result, one of many open slots:
 ``` json
 "entry": [{
         "fullUrl": "https://fhir-open.sandboxcerner.com/dstu2/0b8a0111-e8e6-4c26-a91c-5069cbc6b1ca/Slot/5038373-4048296-7731127-330",
@@ -90,3 +90,8 @@ The API yields the following result:
         }
     },
 ```
+
+The most critical element in this response, is the Slot.id value: 
+`5038373-4048296-7731127-330`. It is the primary identifier used when booking the appointment, against the GET /Appointment resource.  
+
+# Scheduling an Appointment
